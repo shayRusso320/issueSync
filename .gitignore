@@ -1,0 +1,74 @@
+# ============================================================
+# Python
+# ============================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Virtual environments
+.env
+.venv/
+venv/
+env/
+
+# Testing & coverage
+.pytest_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+*.cover
+
+# Type checker caches
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+
+# ============================================================
+# Terraform
+# ============================================================
+
+# Local working directory — never commit
+infra/.terraform/
+
+# Secret variable files — NEVER commit, contain credentials
+infra/*.tfvars
+infra/*.tfvars.json
+
+# Generated plan files
+infra/*.tfplan
+
+# Local state files (this project uses S3 backend, but guard against accidents)
+infra/terraform.tfstate
+infra/terraform.tfstate.backup
+infra/*.tfstate.lock.info
+
+# Crash logs
+infra/crash.log
+infra/crash.*.log
+
+# Override files (local developer overrides, not for sharing)
+infra/override.tf
+infra/override.tf.json
+infra/*_override.tf
+infra/*_override.tf.json
+
+# NOTE: infra/.terraform.lock.hcl should be committed — it pins provider versions
+
+# ============================================================
+# Lambda build artifacts
+# ============================================================
+lambda/app.zip
+lambda/layer.zip
+lambda/layer/

@@ -1,0 +1,17 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# Never commit terraform.tfvars to version control.
+
+# SSH public key installed on both GitLab EC2 instances
+ssh_public_key = "ssh-ed25519 AAAA... you@host"
+
+# Base URL of the target GitLab instance (use the public IP from outputs after first apply)
+gitlab_target_url = "http://1.2.3.4"
+
+# Private token with api scope on the target GitLab instance
+gitlab_target_token = "glpat-xxxxxxxxxxxxxxxxxxxx"
+
+# Numeric project ID on the target GitLab where issues are mirrored
+gitlab_target_project_id = "1"
+
+# Signing token from the source GitLab webhook settings (whsec_-prefixed base64 key)
+gitlab_signing_secret = "whsec_changeme"

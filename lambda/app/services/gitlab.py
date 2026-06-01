@@ -45,6 +45,28 @@ async def check_target_reachable(settings: Settings) -> None:
         )
 
 
+async def _get_milestone_id(settings: Settings, title: str) -> int | None:
+    """
+    Look up a milestone by title on the target project.
+
+    Returns the milestone ID if found, None otherwise.
+    """
+    url = (
+        f"{settings.GITLAB_TARGET_URL.rstrip('/')}"
+        f"/api/v4/projects/{settings.GITLAB_TARGET_PROJECT_ID}/milestones"
+    )
+    headers = {"PRIVATE-TOKEN": settings.GITLAB_TARGET_TOKEN}
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        response = await client.get(url, headers=headers, params={"title": title})
+
+    if not response.is_success:
+        return None
+
+    results = response.json()
+    return results[0]["id"] if results else None
+
+
 async def create_issue(
     settings: Settings,
     payload: CreateIssueRequest,
@@ -62,10 +84,23 @@ async def create_issue(
     headers = {"PRIVATE-TOKEN": settings.GITLAB_TARGET_TOKEN}
 
     body: dict = {"title": payload.title}
+
     if payload.description is not None:
         body["description"] = payload.description
     if payload.labels is not None:
         body["labels"] = payload.labels
+    if payload.start_date is not None:
+        body["start_date"] = payload.start_date
+    if payload.due_date is not None:
+        body["due_date"] = payload.due_date
+    if payload.confidential:
+        body["confidential"] = payload.confidential
+    if payload.assignee_ids:
+        body["assignee_ids"] = payload.assignee_ids
+    if payload.milestone_title is not None:
+        milestone_id = await _get_milestone_id(settings, payload.milestone_title)
+        if milestone_id is not None:
+            body["milestone_id"] = milestone_id
 
     async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.post(url, headers=headers, json=body)

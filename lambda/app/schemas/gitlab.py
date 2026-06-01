@@ -3,8 +3,6 @@ Pydantic v2 models for GitLab webhook payloads and API request/response bodies.
 """
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, Field
 
 
@@ -34,6 +32,11 @@ class GitLabLabel(BaseModel):
     description: str | None = None
 
 
+class GitLabMilestone(BaseModel):
+    id: int
+    title: str
+
+
 class GitLabObjectAttributes(BaseModel):
     """Core issue fields from the webhook object_attributes block."""
 
@@ -44,6 +47,10 @@ class GitLabObjectAttributes(BaseModel):
     state: str
     url: str
     labels: list[GitLabLabel] = Field(default_factory=list)
+    start_date: str | None = None        # "YYYY-MM-DD" or null
+    due_date: str | None = None          # "YYYY-MM-DD" or null
+    confidential: bool = False
+    milestone: GitLabMilestone | None = None
 
     # Allow extra fields from GitLab without failing validation
     model_config = {"extra": "allow"}
@@ -60,6 +67,7 @@ class GitLabIssueWebhook(BaseModel):
     project: GitLabProject
     object_attributes: GitLabObjectAttributes
     labels: list[GitLabLabel] = Field(default_factory=list)
+    assignees: list[GitLabUser] = Field(default_factory=list)
 
     model_config = {"extra": "allow"}
 
@@ -74,7 +82,12 @@ class CreateIssueRequest(BaseModel):
 
     title: str
     description: str | None = None
-    labels: str | None = None  # comma-separated label names
+    labels: str | None = None            # comma-separated label names
+    start_date: str | None = None        # "YYYY-MM-DD"
+    due_date: str | None = None          # "YYYY-MM-DD"
+    confidential: bool = False
+    assignee_ids: list[int] = Field(default_factory=list)
+    milestone_title: str | None = None   # resolved to milestone_id by service layer
 
 
 # ---------------------------------------------------------------------------

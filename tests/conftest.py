@@ -79,6 +79,10 @@ SAMPLE_WEBHOOK: dict = {
         "state": "opened",
         "url": "http://source.gitlab.test/alice/source-project/-/issues/5",
         "labels": [],
+        "due_date": None,
+        "confidential": False,
+        "milestone": None,
     },
     "labels": [],
+    "assignees": [],
 }

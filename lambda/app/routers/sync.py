@@ -119,10 +119,22 @@ async def sync_issue(
     # 5. Build the payload for the target GitLab API
     # ------------------------------------------------------------------
     label_names = ",".join(lbl.title for lbl in webhook.object_attributes.labels)
+    assignee_ids = [u.id for u in webhook.assignees]
+    milestone_title = (
+        webhook.object_attributes.milestone.title
+        if webhook.object_attributes.milestone
+        else None
+    )
+
     create_payload = CreateIssueRequest(
         title=webhook.object_attributes.title,
         description=_build_description(webhook),
         labels=label_names if label_names else None,
+        start_date=webhook.object_attributes.start_date,
+        due_date=webhook.object_attributes.due_date,
+        confidential=webhook.object_attributes.confidential,
+        assignee_ids=assignee_ids,
+        milestone_title=milestone_title,
     )
 
     # ------------------------------------------------------------------
